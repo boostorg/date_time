@@ -7,6 +7,15 @@
 
 #include "boost/date_time/posix_time/posix_time.hpp"
 #include "../testfrmwk.hpp"
+#if !defined(BOOST_DATE_TIME_INCLUDE_LIMITED_HEADERS)
+#include <locale>
+
+template<class CharT>
+struct grouped_digits : std::numpunct<CharT> {
+  std::string do_grouping() const { return "\3"; }
+  CharT do_thousands_sep() const { return '.'; }
+};
+#endif
 
 #define CHECK_ROUNDTRIP(_PT) check_equal("from_iso_string(to_iso_string()) roundtrip of \"" + to_iso_string(_PT) + "\"", from_iso_string(to_iso_string(_PT)), _PT)
 
@@ -29,6 +38,26 @@ main()
   check("iso ext:     " + iso_ext_result, iso_ext_result == to_iso_extended_string(t1));
 
   CHECK_ROUNDTRIP(t1);
+
+#if !defined(BOOST_DATE_TIME_INCLUDE_LIMITED_HEADERS)
+  // Fractional seconds must not acquire thousands separators (issue #200).
+  {
+    const ptime t(d1, time_duration(10, 11, 12, 123456789));
+    std::locale grouped(std::locale::classic(), new grouped_digits<char>);
+#if !defined(BOOST_NO_STD_WSTRING)
+    grouped = std::locale(grouped, new grouped_digits<wchar_t>);
+#endif
+    const std::locale previous = std::locale::global(grouped);
+    check("ISO without grouping", to_iso_string(t) == "20020101T101112.123456789");
+    check("Extended ISO without grouping", to_iso_extended_string(t) ==
+          "2002-01-01T10:11:12.123456789");
+#if !defined(BOOST_NO_STD_WSTRING)
+    check("Wide extended ISO without grouping", to_iso_extended_wstring(t) ==
+          L"2002-01-01T10:11:12.123456789");
+#endif
+    std::locale::global(previous);
+  }
+#endif
 
   if (time_duration::resolution() == boost::date_time::milli) {
     ptime t4(d1,hours(1)+minutes(2)+seconds(3)+millisec(4));
