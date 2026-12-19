@@ -17,6 +17,7 @@
 #include <boost/date_time/time_formatting_streams.hpp>
 #include <boost/date_time/time_resolution_traits.hpp> // absolute_value
 #include <boost/date_time/time_parsing.hpp>
+#include <locale>
 
 /* NOTE: The "to_*_string" code for older compilers, ones that define
  * BOOST_DATE_TIME_INCLUDE_LIMITED_HEADERS, is located in
@@ -32,6 +33,7 @@ namespace posix_time {
   template<class charT>
   inline std::basic_string<charT> to_simple_string_type(time_duration td) {
     std::basic_ostringstream<charT> ss;
+    ss.imbue(std::locale::classic());
     if(td.is_special()) {
       /* simply using 'ss << td.get_rep()' won't work on compilers
        * that don't support locales. This way does. */
@@ -102,6 +104,7 @@ namespace posix_time {
   inline std::basic_string<charT> to_iso_string_type(time_duration td)
   {
     std::basic_ostringstream<charT> ss;
+    ss.imbue(std::locale::classic());
     if(td.is_special()) {
       /* simply using 'ss << td.get_rep()' won't work on compilers
        * that don't support locales. This way does. */
