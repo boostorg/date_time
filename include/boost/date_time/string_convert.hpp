@@ -15,15 +15,19 @@ namespace boost {
 namespace date_time {
 
   //! Converts a string from one value_type to another
-  /*! Converts a wstring to a string (or a string to wstring). If both template parameters 
-   * are of same type, a copy of the input string is returned. */
+  /*! Converts a wstring to a string (or a string to wstring) by casting
+   * each character to OutputT. */
   template<class InputT, class OutputT>
   inline
   std::basic_string<OutputT> convert_string_type(const std::basic_string<InputT>& inp_str)
   {
-    typedef std::basic_string<OutputT> output_type;
-    output_type result;
-    result.insert(result.begin(), inp_str.begin(), inp_str.end());
+    std::basic_string<OutputT> result;
+    result.reserve(inp_str.size());
+    for (typename std::basic_string<InputT>::const_iterator it = inp_str.begin();
+         it != inp_str.end(); ++it)
+    {
+      result.push_back(static_cast<OutputT>(*it));
+    }
     return result;
   }
   

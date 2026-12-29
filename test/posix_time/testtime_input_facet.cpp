@@ -103,6 +103,19 @@ do_all_tests()
   check_equal("Default format ptime", pt, ptime(date(2005,01,15),time_duration(10,15,3,123456)));
 #endif
 
+#if !defined(BOOST_NO_STD_WSTRING)
+  std::wistringstream wide_input(L"not-a-valid-ptime");
+  wide_input.imbue(std::locale(std::locale::classic(), new wtime_input_facet));
+  wide_input >> pt;
+  check("Malformed wide input sets failbit", wide_input.fail());
+
+  wide_input.clear();
+  wide_input.str(L"not-a-date-time");
+  wide_input >> pt;
+  check("Wide input still recognizes special values",
+        !wide_input.fail() && pt.is_not_a_date_time());
+#endif
+
   // test all flags that appear in time_input_facet
   iss.str("12:34:56 2005-Jan-15 12:34:56");
   iss >> td;
